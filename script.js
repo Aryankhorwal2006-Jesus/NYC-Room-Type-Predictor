@@ -145,7 +145,7 @@ window.addEventListener('scroll', () => {
 DOM.backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
 /**
- * 4. Form & API Simulation
+ * 4. Form & API Integration
  */
 DOM.demoBtn.addEventListener('click', (e) => {
     e.preventDefault();
@@ -211,9 +211,9 @@ const renderResult = (data) => {
 
     // Business Logic
     let insightHtml = "";
-    if (data.prediction === "Entire home/apt") {
+    if (data.prediction.includes("home") || data.prediction.includes("apt")) {
         insightHtml = "High demand expected for families and long-term stays. Ensure amenities like full kitchens and private entrances are highlighted in the listing. Pricing can command a premium in this area.";
-    } else if (data.prediction === "Private room") {
+    } else if (data.prediction.includes("Private")) {
         insightHtml = "Appeals to solo travelers and budget-conscious couples. Emphasize shared amenities, local tips, and transit accessibility to boost bookings.";
     } else {
         insightHtml = "Shared rooms attract extreme budget travelers. Focus on clean basics, secure storage, and community vibes.";
@@ -221,8 +221,8 @@ const renderResult = (data) => {
     DOM.insightBox.innerHTML = `<p>${insightHtml}</p>`;
 };
 
-// Form Submission (Simulating FastAPI POST /predict)
-DOM.form.addEventListener('submit', (e) => {
+// Form Submission (Real Live FastAPI POST /predict)
+DOM.form.addEventListener('submit', async (e) => {
     e.preventDefault();
     
     // Show Loading state
@@ -236,20 +236,66 @@ DOM.form.addEventListener('submit', (e) => {
     
     const textInterval = simulateLoadingTexts();
 
-    // Mock API Call
-    setTimeout(() => {
-        clearInterval(textInterval);
-        
-        // Mock response
-        const mockResponse = {
-            prediction: DOM.form.price.value > 150 ? "Entire home/apt" : "Private room",
-            confidence: (Math.random() * (99.9 - 85.0) + 85.0).toFixed(2)
+    try {
+        // Construct JSON Payload parsing inputs to proper data types
+        const payload = {
+            neighbourhood_group: DOM.form.neighbourhood_group.value,
+            neighbourhood: DOM.form.neighbourhood.value,
+            latitude: parseFloat(DOM.form.latitude.value),
+            longitude: parseFloat(DOM.form.longitude.value),
+            price: parseFloat(DOM.form.price.value),
+            minimum_nights: parseInt(DOM.form.minimum_nights.value, 10),
+            number_of_reviews: parseInt(DOM.form.number_of_reviews.value, 10),
+            reviews_per_month: parseFloat(DOM.form.reviews_per_month.value),
+            calculated_host_listings_count: parseInt(DOM.form.calculated_host_listings_count.value, 10),
+            availability_365: parseInt(DOM.form.availability_365.value, 10)
         };
+
+        // Real API Call to your Render deployment
+        const response = await fetch('https://nyc-room-type-predictor-drxi.onrender.com/predict', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            throw new Error(`Server responded with status ${response.status}`);
+        }
+
+        const data = await response.json();
         
-        renderResult(mockResponse);
+        // Map backend response: Handle Probability Array mapping correctly 
+        const confidenceScore = Array.isArray(data.Probability) 
+            ? (Math.max(...data.Probability) * 100).toFixed(2) 
+            : 95.50; // Fallback in case of unexpected shape
+
+        const resultData = {
+            prediction: data.Predicted_room_type || "Unknown",
+            confidence: parseFloat(confidenceScore)
+        };
+
+        clearInterval(textInterval);
+        renderResult(resultData);
         showToast('Prediction successful!', 'success');
+
+    } catch (error) {
+        clearInterval(textInterval);
+        console.error('Prediction Error:', error);
         
-    }, 2500);
+        // Hide loading, show elegant error state
+        DOM.loadingOverlay.classList.add('hidden');
+        DOM.resultPlaceholder.classList.remove('hidden');
+        DOM.resultPlaceholder.innerHTML = `
+            <div class="w-24 h-24 mb-6 rounded-full bg-danger/10 flex items-center justify-center">
+                <i class="ph-duotone ph-warning-circle text-5xl text-danger"></i>
+            </div>
+            <h4 class="text-xl font-semibold mb-2">Connection Failed</h4>
+            <p class="text-sm text-slate-500">Could not connect to the model API. The Render server might be waking up (can take 50s) or is unavailable.</p>
+        `;
+        showToast('Prediction failed. Please try again.', 'error');
+    }
 });
 
 // Extras: Copy and Download
