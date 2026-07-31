@@ -1,0 +1,27 @@
+FastAPI==0.140.0
+uvicorn[standard]==0.51.0
+Pydantic==2.13.4
+Pandas==3.0.2
+scikit-learn==1.7.2
+Joblib==1.5.3
+NumPy==2.4.4
+Matplotlib==3.10.9
+Seaborn==0.13.2
+# google colab version
+# Pandas: 2.2.2
+# NumPy: 2.0.2
+# Matplotlib: 3.10.0
+# Seaborn: 0.13.2
+# Scikit-learn: 1.6.1
+# Joblib: 1.5.3
+#vs code version
+# FastAPI: 0.140.0
+# Pandas: 3.0.2
+# Pydantic: 2.13.4
+# Joblib: 1.5.3
+# Pandas: 3.0.2
+# NumPy: 2.4.4
+# Matplotlib: 3.10.9
+# Seaborn: 0.13.2
+# Scikit-learn: 1.8.0
+

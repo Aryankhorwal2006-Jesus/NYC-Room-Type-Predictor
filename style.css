@@ -1,0 +1,371 @@
+/* ==========================================================================
+   1. ADVANCED CSS THEMING ARCHITECTURE
+   ========================================================================== */
+
+/* 
+  BASE PRIMITIVES
+  We store colors as HSL channels without the hsl() wrapper to inject opacity dynamically.
+*/
+:root {
+  /* Brand Hues - Easy to tweak global brand identity */
+  --hue-primary: 245;   /* Indigo */
+  --hue-secondary: 280; /* Purple */
+  --hue-success: 142;   /* Green */
+  --hue-danger: 0;      /* Red */
+
+  /* Global UI Variables */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --transition-theme: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* --- LIGHT THEME (DEFAULT) --- */
+  color-scheme: light; 
+  
+  --bg-base: 0 0% 100%;
+  --bg-surface: 210 20% 98%;
+  --bg-surface-hover: 210 20% 94%;
+  
+  --text-main: 220 30% 10%;
+  --text-muted: 220 15% 40%;
+  
+  --border-subtle: 220 15% 90%;
+  --border-strong: 220 15% 80%;
+
+  /* Semantic Colors */
+  --primary: var(--hue-primary) 85% 50%;
+  --primary-foreground: 0 0% 100%;
+  
+  --success: var(--hue-success) 70% 45%;
+  --danger: var(--hue-danger) 80% 50%;
+  
+  /* Advanced Shadows */
+  --shadow-elevation-1: 0 1px 2px 0 hsl(220 30% 10% / 0.05);
+  --shadow-elevation-2: 0 4px 6px -1px hsl(220 30% 10% / 0.1), 0 2px 4px -2px hsl(220 30% 10% / 0.1);
+}
+
+/* SYSTEM PREFERENCE: DARK MODE */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="cyberpunk"]) {
+    color-scheme: dark;
+    
+    --bg-base: 220 30% 4%;
+    --bg-surface: 220 30% 8%;
+    --bg-surface-hover: 220 30% 12%;
+    
+    --text-main: 210 20% 98%;
+    --text-muted: 210 15% 65%;
+    
+    --border-subtle: 220 20% 15%;
+    --border-strong: 220 20% 25%;
+
+    --primary: var(--hue-primary) 80% 60%;
+    
+    --shadow-elevation-1: 0 1px 3px 0 hsl(0 0% 0% / 0.5);
+    --shadow-elevation-2: 0 4px 12px 0 hsl(0 0% 0% / 0.5);
+  }
+}
+
+/* MANUAL OVERRIDES & CUSTOM THEMES */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-base: 220 30% 4%;
+  --bg-surface: 220 30% 8%;
+  --bg-surface-hover: 220 30% 12%;
+  --text-main: 210 20% 98%;
+  --text-muted: 210 15% 65%;
+  --border-subtle: 220 20% 15%;
+  --border-strong: 220 20% 25%;
+  --primary: var(--hue-primary) 80% 60%;
+  
+  --shadow-elevation-1: 0 1px 3px 0 hsl(0 0% 0% / 0.5);
+  --shadow-elevation-2: 0 4px 12px 0 hsl(0 0% 0% / 0.5);
+}
+
+[data-theme="cyberpunk"] {
+  color-scheme: dark;
+  --hue-primary: 315; 
+  
+  --bg-base: 280 40% 5%;
+  --bg-surface: 280 40% 10%;
+  --bg-surface-hover: 280 40% 15%;
+  
+  --text-main: 0 0% 100%;
+  --text-muted: 315 20% 70%;
+  
+  --border-subtle: 315 50% 20%;
+  --border-strong: 315 80% 40%;
+
+  --primary: var(--hue-primary) 100% 60%;
+  --primary-foreground: 280 40% 5%;
+  
+  --shadow-elevation-1: 0 0 10px hsl(var(--primary) / 0.2);
+  --shadow-elevation-2: 0 0 20px hsl(var(--primary) / 0.4);
+}
+
+/* ==========================================================================
+   2. BASE & UTILITIES
+   ========================================================================== */
+
+body {
+  background-color: hsl(var(--bg-base));
+  color: hsl(var(--text-main));
+  transition: background-color var(--transition-theme), color var(--transition-theme);
+  font-family: 'Inter', system-ui, sans-serif;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Custom Scrollbar adapting to theme */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--bg-base));
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border-strong));
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary));
+}
+
+/* Form Inputs Focus Trick */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ==========================================================================
+   3. ADVANCED NAVBAR COMPONENTS
+   ========================================================================== */
+
+.text-main { color: hsl(var(--text-main)); }
+.text-muted { color: hsl(var(--text-muted)); }
+.bg-surface { background-color: hsl(var(--bg-surface)); }
+.bg-surface-hover { background-color: hsl(var(--bg-surface-hover)); }
+.border-subtle { border-color: hsl(var(--border-subtle)); }
+.shadow-elevation-1 { box-shadow: var(--shadow-elevation-1); }
+
+#main-nav {
+  background-color: transparent;
+  border-bottom: 1px solid transparent;
+}
+
+#main-nav.scrolled {
+  background-color: hsl(var(--bg-surface) / 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid hsl(var(--border-subtle));
+  box-shadow: var(--shadow-elevation-1);
+}
+
+.nav-link {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: hsl(var(--text-muted));
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: hsl(var(--text-main));
+  background-color: hsl(var(--bg-surface-hover));
+}
+
+#mobile-menu {
+  background-color: hsl(var(--bg-surface) / 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+#mobile-menu.is-open {
+  transform: scaleY(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mobile-nav-link {
+  color: hsl(var(--text-muted));
+  transition: all 0.2s;
+}
+
+.mobile-nav-link:hover, .mobile-nav-link:active {
+  color: hsl(var(--text-main));
+  background-color: hsl(var(--primary) / 0.1);
+}
+
+/* ==========================================================================
+   4. COMPONENT APPLICATION (BUTTONS & CARDS)
+   ========================================================================== */
+
+/* Modern Card Components linked to Themes */
+.glass-panel, .card {
+  background-color: hsl(var(--bg-surface) / 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid hsl(var(--border-subtle));
+  box-shadow: var(--shadow-elevation-1);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color var(--transition-theme);
+}
+
+.glass-card {
+  background-color: hsl(var(--bg-surface) / 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid hsl(var(--border-subtle));
+  box-shadow: var(--shadow-elevation-1);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color var(--transition-theme);
+}
+
+.glass-card:hover, .glass-panel:hover, .card:hover {
+  border-color: hsl(var(--border-strong));
+  box-shadow: var(--shadow-elevation-2);
+}
+
+/* Advanced Button with Native CSS Color Mixing */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-primary:hover {
+  background-color: color-mix(in srgb, hsl(var(--primary)) 85%, black);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+  background-color: color-mix(in srgb, hsl(var(--primary)) 75%, black);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: hsl(var(--primary));
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease;
+}
+
+.btn-ghost:hover {
+  background-color: hsl(var(--primary) / 0.1);
+}
+
+/* ==========================================================================
+   5. ANIMATIONS & MICRO-INTERACTIONS
+   ========================================================================== */
+
+@keyframes blob {
+  0% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(30px, -50px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-15px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes progress {
+  0% { width: 0%; transform: translateX(-100%); }
+  50% { width: 50%; transform: translateX(50%); }
+  100% { width: 100%; transform: translateX(200%); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-blob { animation: blob 10s infinite alternate; }
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-fade-in-up { animation: fade-in-up 0.8s ease-out forwards; opacity: 0; }
+
+.animation-delay-100 { animation-delay: 100ms; }
+.animation-delay-200 { animation-delay: 200ms; }
+.animation-delay-300 { animation-delay: 300ms; }
+.animation-delay-1000 { animation-delay: 1000ms; }
+.animation-delay-2000 { animation-delay: 2000ms; }
+.animation-delay-3000 { animation-delay: 3000ms; }
+.animation-delay-4000 { animation-delay: 4000ms; }
+
+/* Reveal on Scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.delay-100 { transition-delay: 100ms; }
+.delay-200 { transition-delay: 200ms; }
+.delay-300 { transition-delay: 300ms; }
+.delay-400 { transition-delay: 400ms; }
+.delay-500 { transition-delay: 500ms; }
+
+/* Micro-interactions */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+.ripple::after {
+  content: "";
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, #fff 10%, transparent 10.01%);
+  background-repeat: no-repeat;
+  background-position: 50%;
+  transform: scale(10, 10);
+  opacity: 0;
+  transition: transform .5s, opacity 1s;
+}
+.ripple:active::after {
+  transform: scale(0, 0);
+  opacity: .3;
+  transition: 0s;
+}
+
+/* Tooltip */
+.tooltip {
+  position: relative;
+}
+.tooltip::before {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 120%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  background: hsl(var(--text-main));
+  color: hsl(var(--bg-base));
+  font-size: 12px;
+  border-radius: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.tooltip:hover::before {
+  opacity: 1;
+}
